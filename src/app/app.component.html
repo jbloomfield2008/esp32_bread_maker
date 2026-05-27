@@ -1,0 +1,88 @@
+<!-- Toolbar -->
+<div class="toolbar"
+     role="banner">
+  <span>BreadMaker v0.1</span>
+  <div class="spacer"></div>
+  <div *ngIf="status && status.currentState < 0">
+    <button class="header-button"
+            (click)="start()">Start</button>
+    <button class="header-button"
+            (click)="reload()">Reload</button>
+  </div>
+  <div *ngIf="status && status.currentState >= 0">
+    <button *ngIf="status.running"
+            class="header-button"
+            (click)="pause()">Pause</button>
+    <button *ngIf="!status.running"
+            class="header-button"
+            (click)="start()">Resume</button>
+    <button class="header-button"
+            (click)="stop()">Stop</button>
+  </div>
+</div>
+
+<div class="content"
+     role="main">
+
+  <!-- Highlight Card -->
+  <div *ngIf="status">
+    <div class="card card-container">
+      <span>Delayed Start:</span>
+      <p-checkbox [(ngModel)]="delayed"
+                  [binary]="true"
+                  inputId="binary"></p-checkbox>
+    </div>
+    <div class="card card-container"
+         *ngIf="delayed">
+
+      <p-calendar [(ngModel)]="targetTime"
+                  [showTime]="true"></p-calendar>
+    </div>
+
+    <div class="card card-container">
+      <span>Program:</span>
+      <p-dropdown class="header-button"
+                  [options]="programs"
+                  [(ngModel)]="selectedProgram"
+                  placeholder="Programs"
+                  optionLabel="name"
+                  (onChange)="onSelect()"></p-dropdown>
+    </div>
+    <div class="card card-container">
+      <span>Selected Program: {{status.programName}}</span>
+    </div>
+    <!-- Highlight Card -->
+    <div class="card card-container">
+      <span>The breadmaker's state is: {{stateLabel}}</span>
+    </div>
+    <div class="card card-container">
+      <span>Time Remaining: {{(status.totalRemaining * 1000) | date:'HH:mm:ss':'UTC'}}</span>
+    </div>
+    <div class="card card-container">
+      <span>Time Elapsed: {{(status.totalTime * 1000) | date:'HH:mm:ss':'UTC'}}</span>
+    </div>
+    <div class="card card-container">
+      <span>Temp: {{status.temp}} ({{status.setPoint}})</span>
+    </div>
+    <div class="card-column card-container">
+      Progress: {{value | number: '1.1-1'}}%
+      <mat-progress-bar class="example-margin"
+                        color="primary"
+                        mode="determinate"
+                        [value]="value">
+      </mat-progress-bar>
+    </div>
+    <div class="card card-container">
+      <div class="status">
+        Moto
+        <div class="status-icon"
+             [ngClass]="status.moto == 1 ? 'red' : 'gray'"></div>
+      </div>
+      <div class="status">
+        Heat ({{status.dutyCycle * 10}}%)
+        <div class="status-icon"
+             [ngClass]="status.heat == 1 ? 'red' : 'gray'"></div>
+      </div>
+    </div>
+  </div>
+</div>

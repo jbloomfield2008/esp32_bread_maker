@@ -1,27 +1,57 @@
 # BreadMaker
 
-This project was generated with [Angular CLI](https://github.com/angular/angular-cli) version 14.0.4.
+A small Angular web UI for monitoring and controlling a networked bread maker.
+The app polls the device for live status (state, temperature, motor/heater
+activity, progress) and lets you select a program, schedule a delayed start, and
+start/pause/stop/reset a bake.
+
+Built with Angular 16, [Angular Material](https://material.angular.io/) and
+[PrimeNG](https://primeng.org/).
+
+## Architecture
+
+- `AppComponent` renders the dashboard and polls the device once per second.
+- `StatusService` wraps the device's HTTP API under the `ui/` path:
+
+  | Method            | Request          | Description                       |
+  | ----------------- | ---------------- | --------------------------------- |
+  | `getStatus()`     | `GET ui/status`  | Current device status (`IStatus`) |
+  | `programs()`      | `GET ui/programs`| Available program names           |
+  | `setProgram(p)`   | `POST ui/program`| Select the active program         |
+  | `start(req)`      | `POST ui/start`  | Start a bake (`StartRequest`)     |
+  | `pause()`         | `GET ui/pause`   | Pause the current bake            |
+  | `stop()`          | `GET ui/stop`    | Stop the current bake             |
+  | `reload()`        | `GET ui/reset`   | Reset the device                  |
+
+The device's numeric `currentState` is mapped to a label in `AppComponent`:
+`-1` Idle, `0` Pre-mix, `1` Mix 1, `2` Rest 1, `3` Mix 2, `4` Rest 2, `5` Bake,
+`6` Done.
 
 ## Development server
 
-Run `ng serve` for a dev server. Navigate to `http://localhost:4200/`. The application will automatically reload if you change any of the source files.
+The device API is reached through a dev proxy configured in
+`proxy.config.json` (target: `http://192.168.0.167`). Update the `target` to
+match your device's address, then run:
 
-## Code scaffolding
+```
+npm start
+```
 
-Run `ng generate component component-name` to generate a new component. You can also use `ng generate directive|pipe|service|class|guard|interface|enum|module`.
+Navigate to `http://localhost:4200/`. The app reloads automatically when you
+change a source file.
 
 ## Build
 
-Run `ng build` to build the project. The build artifacts will be stored in the `dist/` directory.
+```
+npm run build
+```
+
+Build artifacts are written to the `dist/` directory.
 
 ## Running unit tests
 
-Run `ng test` to execute the unit tests via [Karma](https://karma-runner.github.io).
+```
+npm test
+```
 
-## Running end-to-end tests
-
-Run `ng e2e` to execute the end-to-end tests via a platform of your choice. To use this command, you need to first add a package that implements end-to-end testing capabilities.
-
-## Further help
-
-To get more help on the Angular CLI use `ng help` or go check out the [Angular CLI Overview and Command Reference](https://angular.io/cli) page.
+Tests run via [Karma](https://karma-runner.github.io).
